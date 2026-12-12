@@ -54,6 +54,7 @@
             <option value="museum">전시 관람</option>
             <option value="size">셔츠 사이즈</option>
             <option value="kotlin">Kotlin 코드</option>
+            <option value="shop">의류 쇼핑몰</option>
           </select>
           <button class="tip-toggle" id="tip-toggle" type="button" role="switch" aria-checked="true">
             <span>AI 팁</span><span class="switch" aria-hidden="true"></span>
@@ -157,6 +158,37 @@
         <pre class="code-sample"><code><span class="code-keyword">val</span> names = photos
     .<span class="code-method">filter</span> { it.isFavorite }
     .<span class="code-method">map</span> { it.name }</code></pre>
+      </div>
+    </section>
+  </template>
+  <template id="shop-page">
+    <section class="reading shop-reading" aria-labelledby="article-title">
+      <div class="product-photo">
+        <img src="./assets/oxford-shirt.webp" alt="워시드 블루 옥스퍼드 셔츠 착용 모습" width="720" height="420">
+      </div>
+      <h2 id="article-title">워시드 옥스퍼드 셔츠</h2>
+      <strong class="product-price">49,000원</strong>
+      <div class="product-options">
+        <span class="product-color"><i aria-hidden="true"></i> 워시드 블루</span>
+        <select aria-label="셔츠 사이즈">
+          <option value="">사이즈 선택</option><option>S</option><option>M</option><option>L</option>
+        </select>
+      </div>
+      <p class="product-material"><span class="target inline-target" id="fabric-target">코튼 100% 옥스퍼드</span> · 여유 있는 핏</p>
+    </section>
+    <section class="visual-section" aria-labelledby="visual-title">
+      <h2 id="visual-title">사이즈 가이드</h2>
+      <p>상품 실측이에요. 평소 잘 맞는 셔츠와 비교해 보세요.</p>
+      <div class="target block-target" id="measurements-target">
+        <table class="size-table" aria-labelledby="visual-title">
+          <thead><tr><th scope="col">사이즈</th><th scope="col">어깨</th><th scope="col">가슴 단면</th><th scope="col">총장</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">S</th><td>48</td><td>56</td><td>70</td></tr>
+            <tr><th scope="row">M</th><td>50</td><td>58</td><td>72</td></tr>
+            <tr><th scope="row">L</th><td>52</td><td>60</td><td>74</td></tr>
+          </tbody>
+        </table>
+        <div class="measurement-unit">단위 cm</div>
       </div>
     </section>
   </template>

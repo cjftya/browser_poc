@@ -95,12 +95,32 @@ const examples = {
       },
     ],
   },
+  shop: {
+    address: 'shop/oxford-shirt',
+    next: '실측표로 이동',
+    tips: [
+      {
+        id: 'fabric',
+        title: '옥스퍼드 원단',
+        guideLabel: '코튼 100% 옥스퍼드',
+        summary: '면 100%를 옥스퍼드 방식으로 짠 원단이에요. 표면에서 작은 격자 같은 짜임이 보여요.',
+        more: '코튼 100%는 섬유의 구성이고 옥스퍼드는 짜는 방식이에요. 이 상품의 세탁 방법은 상품 안쪽의 관리 라벨을 확인하면 돼요.',
+      },
+      {
+        id: 'measurements',
+        title: '셔츠 실측표',
+        guideLabel: '실측표',
+        summary: 'M은 어깨 50cm, 가슴 단면 58cm, 총장 72cm예요.',
+        more: '가슴 단면은 셔츠를 평평하게 놓고 겨드랑이 아래를 한쪽 끝에서 다른 쪽 끝까지 잰 값이에요. 지금 입는 셔츠의 단면과 비교해 보세요.',
+      },
+    ],
+  },
 };
 const instructions = {
-  draw: ['1. 영역 그리기', (tip) => `‘${tip.title}’ 주변 점선을 따라 그려보세요.`],
+  draw: ['1. 영역 그리기', (tip) => `‘${tip.guideLabel ?? tip.title}’ 주변 점선을 따라 그려보세요.`],
   analyzing: ['2. 그 자리에서 이해', '선택한 영역을 분석하고 있어요.'],
   detail: ['2. 그 자리에서 이해', '말풍선을 다시 탭하거나 ×를 눌러 닫아보세요.'],
-  visual: ['2. 그 자리에서 이해', (tip) => `‘${tip.title}’도 둘러 그려보세요.`],
+  visual: ['2. 그 자리에서 이해', (tip) => `‘${tip.guideLabel ?? tip.title}’도 둘러 그려보세요.`],
   pinch: ['3. 오므려 모아보기', '화살표 아래에 두 손가락을 대고 오므려보세요.'],
   collected: ['3. 오므려 모아보기', '카드를 탭해 자세히 보고, 메뉴에서 다시 체험할 수 있어요.'],
 };
@@ -202,7 +222,8 @@ function placeAtTip(element, tip, width) {
 
 function goToSecondTarget(behavior = reducedMotion.matches ? 'instant' : 'smooth') {
   const box = articleBox(tips[1].target);
-  viewport.scrollTo({ top: Math.max(0, box.y - viewport.clientHeight * .53), behavior });
+  const centerOffset = Math.max(12, (viewport.clientHeight - box.h) / 2);
+  viewport.scrollTo({ top: Math.max(0, box.y - centerOffset), behavior });
 }
 
 function placeDetail() {
