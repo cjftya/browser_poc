@@ -18,33 +18,97 @@ const nextGuide = $('next-guide');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const svgNS = 'http://www.w3.org/2000/svg';
 
-const tips = [
-  {
-    id: 'rhythm',
-    target: $('rhythm-target'),
-    title: '생체 리듬',
-    summary: '몸이 약 24시간 주기로\n움직이는 패턴이에요.',
-    more: '아침에 받은 빛은 몸에 하루가 시작됐다는 신호를 보내요. 저녁에는 빛이 줄면서 몸이 잠들 준비를 해요.',
+const pageContent = $('page-content');
+const originalContent = pageContent.cloneNode(true);
+const exampleSelect = $('example-select');
+const examples = {
+  sleep: {
+    address: 'paper',
+    next: '그래프로 이동',
+    tips: [
+      {
+        id: 'rhythm',
+        title: '생체 리듬',
+        summary: '몸이 약 24시간 주기로\n움직이는 패턴이에요.',
+        more: '아침에 받은 빛은 몸에 하루가 시작됐다는 신호를 보내요. 저녁에는 빛이 줄면서 몸이 잠들 준비를 해요.',
+      },
+      {
+        id: 'graph',
+        title: '빛 노출 그래프',
+        chart: 'curve',
+        summary: '빛 노출이 오후에 가장 높고 저녁으로 갈수록 낮아지는 예시예요.',
+        more: '가로축은 하루의 시간, 세로 방향은 상대적인 빛 노출량이에요.',
+      },
+    ],
   },
-  {
-    id: 'graph',
-    target: $('graph-target'),
-    title: '빛 노출 그래프',
-    summary: '빛 노출이 오후에 가장 높고 저녁으로 갈수록 낮아지는 예시예요.',
-    more: '가로축은 하루의 시간, 세로 방향은 상대적인 빛 노출량이에요.',
+  museum: {
+    address: 'museum',
+    next: '지도로 이동',
+    tips: [
+      {
+        id: 'reentry',
+        title: '당일 재입장',
+        summary: '전시장을 나갔다가 같은 날 다시 들어올 수 있어요.',
+        more: '다시 들어갈 때 입장권이 필요해요. 관람을 마칠 때까지 입장권을 보관하세요.',
+      },
+      {
+        id: 'route',
+        title: '전시관 지도',
+        summary: '입구에서 오른쪽으로 가면 상설전, 그다음이 기획전이에요.',
+        more: '기획전으로 가려면 입구에서 상설전 구역을 지나 복도를 따라가세요.',
+      },
+    ],
   },
-];
+  size: {
+    address: 'shirt',
+    next: '사이즈표로 이동',
+    tips: [
+      {
+        id: 'fit',
+        title: '릴랙스드 핏',
+        summary: '몸통에 여유가 있어 넉넉하게 입는 실루엣이에요.',
+        more: '평소 입는 사이즈 이름에 더해, 잘 맞는 셔츠의 가슴 단면과 총장을 비교해 보세요.',
+      },
+      {
+        id: 'size-table',
+        title: '사이즈표',
+        summary: 'M은 가슴 단면 55cm, 총장 69cm예요. S와 L은 각각 2cm씩 차이가 나요.',
+        more: '가슴 단면은 겨드랑이 아래를 한쪽 끝에서 반대쪽 끝까지 수평으로 재요. 총장은 셔츠 위쪽에서 밑단까지의 길이예요.',
+      },
+    ],
+  },
+  kotlin: {
+    address: 'kotlin',
+    next: '코드로 이동',
+    tips: [
+      {
+        id: 'filter',
+        title: 'filter',
+        summary: '조건을 만족하는 항목만 새 목록에 남겨요.',
+        more: '여기서는 isFavorite가 true인 사진만 남아요. 원래 사진 목록은 그대로예요.',
+      },
+      {
+        id: 'code',
+        title: '즐겨찾기 사진 이름',
+        summary: 'filter로 즐겨찾기를 고르고 map으로 이름만 꺼내요.',
+        more: 'names에는 사진 객체 대신 이름이 담겨요. 즐겨찾기한 사진이 없으면 names는 빈 목록이에요.',
+      },
+    ],
+  },
+};
 const instructions = {
-  draw: ['1. 영역 그리기', '점선을 따라 ‘생체 리듬’을 둘러 그려보세요.'],
+  draw: ['1. 영역 그리기', (tip) => `‘${tip.title}’ 주변 점선을 따라 그려보세요.`],
   analyzing: ['2. 그 자리에서 이해', '선택한 영역을 분석하고 있어요.'],
   detail: ['2. 그 자리에서 이해', '말풍선을 다시 탭하거나 ×를 눌러 닫아보세요.'],
-  graph: ['2. 그 자리에서 이해', '빛 노출 그래프도 둘러 그려보세요.'],
+  visual: ['2. 그 자리에서 이해', (tip) => `‘${tip.title}’도 둘러 그려보세요.`],
   pinch: ['3. 오므려 모아보기', '화살표 아래에 두 손가락을 대고 오므려보세요.'],
   collected: ['3. 오므려 모아보기', '카드를 탭해 자세히 보고, 메뉴에서 다시 체험할 수 있어요.'],
 };
 
 let stage = 'draw';
-let activeTip = tips[0];
+let exampleKey;
+let tips = [];
+let activeTip;
 let enabled = true;
 let detail = null;
 let busy = null;
@@ -79,9 +143,11 @@ function setStage(next) {
 }
 
 function updateHint(message) {
-  $('hint').textContent = message ?? (enabled ? instructions[stage][1] : 'AI 팁을 켜면 체험을 이어갈 수 있어요.');
-  nextGuide.hidden = !enabled || stage !== 'graph';
-  nextGuide.textContent = '그래프로 이동';
+  const instruction = instructions[stage][1];
+  const text = typeof instruction === 'function' ? instruction(activeTip) : instruction;
+  $('hint').textContent = message ?? (enabled ? text : 'AI 팁을 켜면 체험을 이어갈 수 있어요.');
+  nextGuide.hidden = !enabled || stage !== 'visual';
+  nextGuide.textContent = examples[exampleKey].next;
 }
 
 function showCurrentView() {
@@ -111,11 +177,11 @@ function layout() {
   if (article.hidden) return;
 
   const target = articleBox(activeTip.target);
-  const isGraph = activeTip.id === 'graph';
-  const guideX = target.x - (isGraph ? 8 : 10);
-  const guideY = target.y + (isGraph ? -8 : -3);
-  const guideW = target.w + (isGraph ? 16 : 20);
-  const guideH = target.h + (isGraph ? 16 : 6);
+  const isBlock = activeTip.target.classList.contains('block-target');
+  const guideX = target.x - (isBlock ? 8 : 10);
+  const guideY = target.y + (isBlock ? -8 : -3);
+  const guideW = target.w + (isBlock ? 16 : 20);
+  const guideH = target.h + (isBlock ? 16 : 6);
   place(drawGuide, guideX, guideY, guideW, guideH);
   const hitX = Math.max(0, guideX - 20);
   place(drawZone, hitX, guideY - 20, Math.min(article.clientWidth - hitX, guideW + 40), guideH + 40);
@@ -127,13 +193,14 @@ function layout() {
 
 function placeAtTip(element, tip, width) {
   const box = articleBox(tip.target);
-  const gap = tip.id === 'rhythm' ? 24 : 8;
+  const isInline = tip.target.classList.contains('inline-target');
+  const gap = isInline ? 24 : 8;
   const x = Math.min(article.clientWidth - width - 9, box.x + box.w + gap);
-  const y = tip.id === 'graph' ? box.y + box.h - 20 : box.y + box.h / 2 - 21;
+  const y = isInline ? box.y + box.h / 2 - 21 : box.y + box.h - 20;
   place(element, x, y);
 }
 
-function goToGraph(behavior = reducedMotion.matches ? 'instant' : 'smooth') {
+function goToSecondTarget(behavior = reducedMotion.matches ? 'instant' : 'smooth') {
   const box = articleBox(tips[1].target);
   viewport.scrollTo({ top: Math.max(0, box.y - viewport.clientHeight * .53), behavior });
 }
@@ -233,7 +300,7 @@ function dismissDetail(keyboard = false) {
   hideDetail(stage !== 'detail' || tip === tips[0]);
   if (stage === 'detail' && tip === tips[0]) {
     activeTip = tips[1];
-    setStage('graph');
+    setStage('visual');
     if (keyboard) nextGuide.focus({ preventScroll: true });
   } else if (stage === 'detail' && tip === tips[1]) {
     setStage('pinch');
@@ -337,7 +404,7 @@ function stopDrawing() {
 }
 
 drawZone.addEventListener('pointerdown', (event) => {
-  if (!enabled || drawingGesture || event.button !== 0 || !['draw', 'graph'].includes(stage)) return;
+  if (!enabled || drawingGesture || event.button !== 0 || !['draw', 'visual'].includes(stage)) return;
   event.preventDefault();
   hideDetail();
   drawingGesture = { id: event.pointerId, points: [pointOnArticle(event)] };
@@ -528,8 +595,8 @@ function renderCollection() {
     const title = document.createElement('strong');
     title.textContent = tip.title;
     button.append(title);
-    if (tip.id === 'graph') {
-      const chart = svgIcon('curve', 'chart');
+    if (tip.chart) {
+      const chart = svgIcon(tip.chart, 'chart');
       button.append(chart);
     } else {
       const quote = document.createElement('span');
@@ -542,7 +609,7 @@ function renderCollection() {
     const more = document.createElement('p');
     more.id = tip.id + '-card-more';
     more.className = 'card-more';
-    more.textContent = tip.id === 'graph' ? tip.summary + ' ' + tip.more : tip.more;
+    more.textContent = tip.chart ? tip.summary + ' ' + tip.more : tip.more;
     more.hidden = true;
     button.addEventListener('click', () => {
       container.querySelectorAll('button[aria-expanded="true"]').forEach((open) => {
@@ -583,12 +650,12 @@ document.addEventListener('keydown', (event) => {
 $('home-button').addEventListener('click', () => {
   viewport.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 });
-nextGuide.addEventListener('click', () => goToGraph());
+nextGuide.addEventListener('click', () => goToSecondTarget());
 
 function interruptAnalysis() {
   if (stage !== 'analyzing') return;
   clearAnalysis();
-  setStage(activeTip === tips[0] ? 'draw' : 'graph');
+  setStage(activeTip === tips[0] ? 'draw' : 'visual');
 }
 
 tipToggle.addEventListener('click', () => {
@@ -604,7 +671,7 @@ tipToggle.addEventListener('click', () => {
   updateHint();
 });
 
-$('reset').addEventListener('click', (event) => {
+function clearExperience() {
   stopDrawing();
   clearAnalysis();
   clearPinch();
@@ -613,17 +680,61 @@ $('reset').addEventListener('click', (event) => {
   bubbles.clear();
   for (const tip of tips) tip.target.classList.remove('selected');
   $('collection-cards').replaceChildren();
-  activeTip = tips[0];
   enabled = true;
   tipToggle.setAttribute('aria-checked', 'true');
+  toggleMenu(false);
+}
+
+function startExperience() {
+  activeTip = tips[0];
   setStage('draw');
   viewport.scrollTo({ top: 0, behavior: 'instant' });
-  toggleMenu(false);
-  if (event.detail === 0) $('menu-button').focus({ preventScroll: true });
-});
+}
 
 const resize = new ResizeObserver(layout);
 resize.observe(viewport);
 resize.observe(article);
-for (const tip of tips) resize.observe(tip.target);
-setStage('draw');
+
+function loadExample(key) {
+  if (key === exampleKey) return;
+  clearExperience();
+  for (const tip of tips) resize.unobserve(tip.target);
+
+  if (key === 'sleep') {
+    pageContent.replaceChildren(...Array.from(originalContent.children, (section) => section.cloneNode(true)));
+  } else {
+    pageContent.replaceChildren($(key + '-page').content.cloneNode(true));
+  }
+
+  const example = examples[key];
+  exampleKey = key;
+  exampleSelect.value = key;
+  tips = example.tips.map((tip) => ({ ...tip, target: $(tip.id + '-target') }));
+  for (const tip of tips) resize.observe(tip.target);
+
+  const title = $('article-title').textContent;
+  viewport.setAttribute('aria-label', title + ' 페이지');
+  document.title = 'AI Bubble Tip — ' + title;
+  $('page-address').textContent = 'example.org/' + example.address;
+  startExperience();
+}
+
+exampleSelect.addEventListener('change', () => {
+  const key = exampleSelect.value;
+  loadExample(key);
+  window.location.hash = key;
+});
+
+function loadFromHash() {
+  const key = window.location.hash.slice(1);
+  loadExample(Object.hasOwn(examples, key) ? key : 'sleep');
+}
+
+$('reset').addEventListener('click', (event) => {
+  clearExperience();
+  startExperience();
+  if (event.detail === 0) $('menu-button').focus({ preventScroll: true });
+});
+
+window.addEventListener('hashchange', loadFromHash);
+loadFromHash();

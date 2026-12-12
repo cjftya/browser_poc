@@ -76,7 +76,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--purple
 .menu button { border: 0; background: none; border-radius: 8px; padding: 12px 15px; }
 .menu button:hover, .menu button:focus-visible { background: #eee3f8; }
 .tip-bar {
-  display: flex; justify-content: flex-end; align-items: center;
+  display: flex; justify-content: space-between; align-items: center;
   flex: none; height: 60px; padding: 0 4%; border-bottom: 1px solid var(--line);
 }
 .tip-toggle {
@@ -115,21 +115,21 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--purple
 }
 .reading .line { display: block; }
 .target { position: relative; }
-#rhythm-target { display: inline-block; white-space: nowrap; }
+.inline-target { display: inline-block; white-space: nowrap; }
 .target.selected::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: .18em; height: 3px;
   background: #a37ce8; border-radius: 9px; pointer-events: none;
 }
-.graph-section { min-height: 340px; padding: 35px 7.5% 55px; }
-.graph-section h2 { margin: 0 0 14px; font-size: 27px; letter-spacing: -.04em; }
-.graph-section p { margin: 0 0 24px; line-height: 1.65; }
-.graph-target { margin-right: 11px; }
+.visual-section { min-height: 340px; padding: 35px 7.5% 55px; }
+.visual-section h2 { margin: 0 0 14px; font-size: 27px; letter-spacing: -.04em; }
+.visual-section p { margin: 0 0 24px; line-height: 1.65; }
+.block-target { margin-right: 11px; }
 .chart {
   display: block; width: 100%; aspect-ratio: 240 / 74; border: 1px solid #cfc3d2;
   border-radius: 8px; background: #faf5fb; overflow: hidden;
 }
 .axis { display: flex; justify-content: space-between; padding: 8px 2px; font-size: 12px; color: #6c626e; }
-.graph-target.selected::after { bottom: -5px; }
+.block-target.selected::after { bottom: -5px; }
 
 .annotations, .drawing, .markers { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .drawing { overflow: visible; }
@@ -145,8 +145,8 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--purple
   background: #a675e9; border: 2px solid #f9ecff; border-radius: 50%; box-shadow: 0 0 0 4px #c19aed40;
 }
 .demo[data-stage="draw"] :is(.draw-zone,.draw-guide),
-.demo[data-stage="graph"] :is(.draw-zone,.draw-guide) { display: block; }
-.demo[data-stage="graph"] .draw-guide { border-radius: 16px; }
+.demo[data-stage="visual"] :is(.draw-zone,.draw-guide) { display: block; }
+.demo[data-stage="visual"] .draw-guide { border-radius: 16px; }
 .demo.is-drawing .draw-guide { opacity: .17; }
 .demo.tips-off .annotations, .demo.tips-off .target.selected::after { visibility: hidden; }
 .marker {
@@ -256,3 +256,54 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--purple
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.example-select {
+  max-width: 53%;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid #ded2e4;
+  border-radius: 9px;
+  background: #f8f0f8;
+  color: #554365;
+  font: inherit;
+  font-size: 13px;
+}
+.example-reading p {
+  font-size: clamp(19px, 6.25cqw, 26px);
+  line-height: 1.95;
+}
+.route-map {
+  display: block;
+  width: 100%;
+  border: 1px solid #ded1e3;
+  border-radius: 11px;
+  background: #f9f2fa;
+}
+.route-map rect { fill: #efe4f6; stroke: #d8c4e6; }
+.route-map path { fill: none; stroke: #865acb; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.route-map circle { fill: #865acb; }
+.route-map text { fill: #493955; font-size: 13px; font-weight: 650; text-anchor: middle; }
+.size-table {
+  width: 100%;
+  border-spacing: 0;
+  border: 1px solid #ded1e3;
+  border-radius: 11px;
+  overflow: hidden;
+  font-size: 14px;
+  text-align: center;
+}
+.size-table :is(th, td) { padding: 7px 5px; }
+.size-table thead { background: #efe4f6; }
+.size-table tbody tr + tr > * { border-top: 1px solid #e6dbe7; }
+.code-sample {
+  margin: 0;
+  padding: 15px 10px;
+  border: 1px solid #ded1e3;
+  border-radius: 11px;
+  background: #f3ebf6;
+  color: #342740;
+  font-size: clamp(11px, 3.5cqw, 14px);
+  line-height: 1.8;
+}
+.code-keyword { color: #755099; font-weight: 700; }
+.code-method { color: #4b518e; }

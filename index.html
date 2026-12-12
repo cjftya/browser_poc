@@ -43,12 +43,18 @@
         </div>
         <div class="browser-bar">
           <button type="button" class="icon-button" id="home-button" aria-label="본문 처음으로"><svg><use href="#home"/></svg></button>
-          <div class="address" aria-label="예시 웹 주소"><svg aria-hidden="true"><use href="#lock"/></svg><span>example.org/paper</span></div>
+          <div class="address" aria-label="예시 웹 주소"><svg aria-hidden="true"><use href="#lock"/></svg><span id="page-address">example.org/paper</span></div>
           <span class="tab-count" aria-hidden="true">1</span>
           <button type="button" class="icon-button" id="menu-button" aria-label="체험 메뉴" aria-expanded="false" aria-controls="menu"><svg><use href="#more"/></svg></button>
           <div id="menu" class="menu" hidden><button type="button" id="reset">처음부터 다시 체험</button></div>
         </div>
         <div class="tip-bar">
+          <select class="example-select" id="example-select" aria-label="체험 예시 선택">
+            <option value="sleep">빛과 수면</option>
+            <option value="museum">전시 관람</option>
+            <option value="size">셔츠 사이즈</option>
+            <option value="kotlin">Kotlin 코드</option>
+          </select>
           <button class="tip-toggle" id="tip-toggle" type="button" role="switch" aria-checked="true">
             <span>AI 팁</span><span class="switch" aria-hidden="true"></span>
           </button>
@@ -60,21 +66,23 @@
               <svg class="pinch-art" aria-hidden="true"><use href="#pinch"/></svg>
               <button class="desktop-pinch" id="desktop-pinch" type="button">팁 모아보기</button>
             </div>
-            <section class="reading" aria-labelledby="article-title">
-              <h2 id="article-title">빛과 수면</h2>
-              <p><span class="line">빛은 우리의 수면에 큰 영향을</span>
-                <span class="line">줍니다. 특히 <span class="target" id="rhythm-target">생체 리듬</span>이</span>
-                <span class="line">제때 작동해야 밤에 졸리고</span>
-                <span class="line">아침에 깨어나기 쉬워요.</span></p>
-            </section>
-            <section class="graph-section" aria-labelledby="graph-title">
-              <h2 id="graph-title">빛 노출 그래프</h2>
-              <p>하루 동안 빛을 받는 양은 시간에 따라 달라져요.</p>
-              <div class="target graph-target" id="graph-target">
-                <svg class="chart" role="img" aria-label="오후에 가장 높고 저녁에 낮아지는 빛 노출 곡선"><use href="#curve"/></svg>
-                <div class="axis" aria-hidden="true"><span>아침</span><span>오후</span><span>저녁</span></div>
-              </div>
-            </section>
+            <div id="page-content">
+              <section class="reading" aria-labelledby="article-title">
+                <h2 id="article-title">빛과 수면</h2>
+                <p><span class="line">빛은 우리의 수면에 큰 영향을</span>
+                  <span class="line">줍니다. 특히 <span class="target inline-target" id="rhythm-target">생체 리듬</span>이</span>
+                  <span class="line">제때 작동해야 밤에 졸리고</span>
+                  <span class="line">아침에 깨어나기 쉬워요.</span></p>
+              </section>
+              <section class="visual-section" aria-labelledby="graph-title">
+                <h2 id="graph-title">빛 노출 그래프</h2>
+                <p>하루 동안 빛을 받는 양은 시간에 따라 달라져요.</p>
+                <div class="target block-target" id="graph-target">
+                  <svg class="chart" role="img" aria-label="오후에 가장 높고 저녁에 낮아지는 빛 노출 곡선"><use href="#curve"/></svg>
+                  <div class="axis" aria-hidden="true"><span>아침</span><span>오후</span><span>저녁</span></div>
+                </div>
+              </section>
+            </div>
             <div class="annotations" id="annotations">
               <svg class="drawing" id="drawing" aria-hidden="true"><path id="stroke"/></svg>
               <div class="draw-zone" id="draw-zone" aria-hidden="true"></div>
@@ -97,5 +105,60 @@
       </div>
     </div>
   </main>
+  <template id="museum-page">
+    <section class="reading example-reading" aria-labelledby="article-title">
+      <h2 id="article-title">전시 관람 안내</h2>
+      <p><span class="target inline-target" id="reentry-target">당일 재입장</span>은 입장권을 보여주면 가능해요. 입구에서 시작해 상설전과 기획전을 차례로 둘러보세요.</p>
+    </section>
+    <section class="visual-section" aria-labelledby="visual-title">
+      <h2 id="visual-title">전시관 지도</h2>
+      <p>입구에서 기획전까지 이어지는 관람 동선이에요.</p>
+      <div class="target block-target" id="route-target">
+        <svg class="route-map" viewBox="0 0 300 128" role="img" aria-label="입구에서 상설전을 지나 기획전으로 이어지는 동선">
+          <rect x="7" y="14" width="82" height="98" rx="9"/>
+          <rect x="109" y="14" width="82" height="98" rx="9"/>
+          <rect x="211" y="14" width="82" height="98" rx="9"/>
+          <path d="M48 80h204m-9-7 9 7-9 7"/>
+          <circle cx="48" cy="80" r="5"/><circle cx="150" cy="80" r="5"/>
+          <text x="48" y="56">입구</text><text x="150" y="56">상설전</text><text x="252" y="56">기획전</text>
+        </svg>
+      </div>
+    </section>
+  </template>
+  <template id="size-page">
+    <section class="reading example-reading" aria-labelledby="article-title">
+      <h2 id="article-title">셔츠 사이즈 안내</h2>
+      <p>이 셔츠는 <span class="target inline-target" id="fit-target">릴랙스드 핏</span>으로 나왔어요. 잘 맞는 셔츠를 평평하게 펴서 아래 실측과 비교해 보세요.</p>
+    </section>
+    <section class="visual-section" aria-labelledby="visual-title">
+      <h2 id="visual-title">사이즈표</h2>
+      <p>단위는 cm이며, 가슴 단면은 평평하게 놓고 잰 너비예요.</p>
+      <div class="target block-target" id="size-table-target">
+        <table class="size-table" aria-labelledby="visual-title">
+          <thead><tr><th scope="col">사이즈</th><th scope="col">가슴 단면</th><th scope="col">총장</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">S</th><td>53</td><td>67</td></tr>
+            <tr><th scope="row">M</th><td>55</td><td>69</td></tr>
+            <tr><th scope="row">L</th><td>57</td><td>71</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+  <template id="kotlin-page">
+    <section class="reading example-reading" aria-labelledby="article-title">
+      <h2 id="article-title">Kotlin 컬렉션</h2>
+      <p>사진 목록에서 <span class="target inline-target" id="filter-target">filter</span>로 즐겨찾기 사진을 고른 뒤, 파일 이름만 화면에 보여줄 수 있어요.</p>
+    </section>
+    <section class="visual-section" aria-labelledby="visual-title">
+      <h2 id="visual-title">즐겨찾기 사진 이름</h2>
+      <p>조건을 만족하는 사진을 고르고, 각 사진에서 이름을 꺼내요.</p>
+      <div class="target block-target" id="code-target">
+        <pre class="code-sample"><code><span class="code-keyword">val</span> names = photos
+    .<span class="code-method">filter</span> { it.isFavorite }
+    .<span class="code-method">map</span> { it.name }</code></pre>
+      </div>
+    </section>
+  </template>
 </body>
 </html>
